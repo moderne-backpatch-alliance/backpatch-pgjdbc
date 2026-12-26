@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 42.3.10.1-backpatch-00001
+release: 42.3.10.1-backpatch-00002
 baseline: v42.3.10+backpatch.baseline
 fixes:
   - cve: CVE-2026-42198
@@ -10,12 +10,20 @@ fixes:
     basis: adapted
     artifacts:
       - org.postgresql:postgresql
-    note: New in this release; ported onto 42.3.10; fixed at 42.3.10.1-backpatch-00001 (backpatch-pgjdbc@ad804f7).
+    note: Carried from 42.3.10.1-backpatch-00001; ported onto 42.3.10; fixed at 42.3.10.1-backpatch-00001 (backpatch-pgjdbc@ad804f7).
+  - cve: CVE-2026-134841
+    upstream_fix_url: https://github.com/pgjdbc/pgjdbc/commit/8e29204ad8a5b439053b803df83f90ba48fb47af
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-134841
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-pgjdbc/compare/48435a7~1...3cb36df
+    basis: backport
+    artifacts:
+      - org.postgresql:postgresql
+    note: New in this release; ported onto 42.3.10; fixed at 42.3.10.1-backpatch-00002 (backpatch-pgjdbc@48435a7..3cb36df).
 tests:
-  commit: ad804f7ce7dcac425a1db2a1ae07db92ff0e421c
+  commit: 3cb36dfeb4d52dd064cfa6c925f013534a30d430
   command: ./gradlew --no-daemon --no-build-cache -Prelease -Ps3.build.cache=false --continue :postgresql:test (the tag's Gradle 6.9.1 wrapper on Zulu 8.0.382, Central through Moderne's cache, grgit 4.0.1 mapped to Central's 4.1.1; -Dserver=localhost -Dport=55443 -Ddatabase=test -Dusername=test -Dpassword=test -DprivilegedUser=postgres)
   runtime: OpenJDK 1.8.0_382 (Zulu 8.0.382), Gradle 6.9.1 wrapper of the repository
-  report: postgresql-42.3.10.1-backpatch-00001-tests.zip
-  report_sha256: b3011619f976a6628ee99fb8da5bcf427eb8ed9e332484b20236b859ee3a6eeb
+  report: postgresql-42.3.10.1-backpatch-00002-tests.zip
+  report_sha256: 8df49c4fd983180dffd4a6692e27eeba1ed39afcb7c21dacc4fc8f63d54a315c
   result: pass
-  note: "6659 tests at the patch commit, 75 of them skipped by the suite, 0 failed, 0 errors. The suite ran against PostgreSQL 16 (the official postgres:16 image in Docker, port 55443), set up by the tag's own CI harness (docker/postgres-server: SSL off, XA, SCRAM, wal_level=logical, users test and postgres, hstore). The first commit after the baseline fixes the JUnit 4 argument order in upstream's 42.3.10 PostgreSQL 16 test repair (test file only), so the baseline suite runs green on that server."
+  note: "6669 tests at the patch commit, 75 of them skipped by the suite, 0 failed, 0 errors. 8 of 359 of CVE-2026-134841's tests fail without the fix and pass with it (ParserTest#dollarQuoteTagWithNonAsciiCharacter, ParserTest#dollarsAfterNonAsciiCharacterDoNotStartString, ParserTest#escapeEndsAtBraceOutsideOfLiterals, ...).this suite ran in full on Linux aarch64 at the fix's commit, 25 December The suite ran against PostgreSQL 16 (the official postgres:16 image in Docker), set up by the tag's own CI harness (docker/postgres-server: SSL off, XA, SCRAM, wal_level=logical, users test and postgres, hstore), on Linux aarch64."
